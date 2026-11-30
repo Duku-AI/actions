@@ -197,7 +197,7 @@ finishes and on later pushes — install the App on the repo for the comments
 to land.
 
 **Check run (merge gating).** On PR paths the Platform also manages a
-GitHub **check run** named `Duku Exploration (<product name>)` on the PR
+GitHub **check run** named `Antidote Exploration (<product name>)` on the PR
 head commit: created when the test starts, and concluded when it finishes:
 
 - `success` when every mission and flow the test tried worked.
@@ -334,7 +334,7 @@ required in branch protection. The check run replaces CI jobs that poll
    (see [Permissions](#permissions)). Do this first — a required check
    that the App cannot write blocks every merge.
 2. Run the workflow once on any PR and note the exact check name:
-   `Duku Exploration (<product name>)`. (A product with an empty name
+   `Antidote Exploration (<product name>)`. (A product with an empty name
    falls back to an internal target id — set the product name first so
    the check name is stable.)
 3. Repo Settings → Branches → your protection rule → **Require status
