@@ -67,29 +67,29 @@ inputs:
     required: false
     default: ''
 
-  # Optional exploration parameters (used only when run-exploration is true)
+  # Optional exploration parameters
   exploration-url:
-    description: 'Override the URL to explore (defaults to the subject baseUrl)'
+    description: "The preview's URL. Empty resolves it on a pull request, where a build recorded with no URL can't be tested; off a pull request a run explores the product's base URL."
     required: false
     default: ''
 
   preview-url-source:
-    description: "When run-exploration=true on a pull_request and exploration-url is not set, how to resolve the preview URL. 'auto' tries the sha-keyed resolvers only — Deployments, then Checks, then Statuses. It never reads PR comments: those advertise a provider's mutable branch alias, not this commit's build. Set 'comments' explicitly to opt into that."
+    description: "On a pull_request, when exploration-url is not set, how to resolve the preview URL; 'none' records the build with no URL, so it can't be tested. 'auto' tries the sha-keyed resolvers only — Deployments, then Checks, then Statuses. It never reads PR comments: those advertise a provider's mutable branch alias, not this commit's build. Set 'comments' explicitly to opt into that."
     required: false
     default: 'auto'
 
   preview-timeout-seconds:
-    description: 'How long to wait for the preview URL to appear (used by polling-based resolvers like comments)'
+    description: 'How long to wait for the preview to finish deploying, in seconds. Every resolver keeps looking until then. Default 600.'
     required: false
     default: ''
 
   preview-poll-interval-seconds:
-    description: 'How frequently to poll for the preview URL (used by polling-based resolvers like comments)'
+    description: 'How often to look for the preview URL while waiting, in seconds. Default 5.'
     required: false
     default: ''
 
   preview-deployment-environment-regex:
-    description: "Optional JavaScript regex (without slashes) to match the GitHub Deployment environment name when resolving via Deployments. If empty, uses a conservative default (preview|review|staging|pr)."
+    description: "Optional JavaScript regex (without slashes) to match the GitHub Deployment environment name when resolving via Deployments. If empty, uses a conservative default: preview, review, staging, or pr not inside a word. Only a deployment whose latest status is success, or inactive after a success, counts."
     required: false
     default: ''
 

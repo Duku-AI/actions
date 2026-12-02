@@ -188,9 +188,9 @@ names the agentic pull request test.
 
 ## Behavior
 
-**Async by design.** On `pull_request` events the action resolves the
-preview URL from GitHub, starts Antidote's test of the pull request, and exits
-in seconds. The Platform posts one PR comment per product via the
+**Async by design.** On `pull_request` events the action waits for the
+preview to deploy, resolves its URL from GitHub, records the build, and exits
+without waiting for the test. The Platform posts one PR comment per product via the
 [Antidote Bot GitHub App](https://github.com/apps/antidote-bot), listing each mission
 the test tried with its result, and updates it in place when the test
 finishes and on later pushes — install the App on the repo for the comments
@@ -252,7 +252,7 @@ commit as the pull request's.
 | `service-identity` | No | — | A service identity's id (`svc_…`) to sign in with the job's GitHub OIDC token. The job needs `permissions: id-token: write`. See [Sign in with a service identity](#sign-in-with-a-service-identity-no-stored-secret). |
 | `oidc-audience` | No | _Platform origin_ | The GitHub OIDC token's audience, only with `service-identity`. |
 | `product-id` | Yes | — | Antidote product ID (from the dashboard → Products). |
-| `run-exploration` | No | `true` | Start an exploration after registering the build. Set to `false` to register the build only. |
+| `run-exploration` | No | `true` | Start an exploration after registering the build. Set to `false` to register the build only. A pull request's build is tested on a mention either way, so its preview URL is still resolved. |
 | `start-run` | No | `true` | **Deprecated alias for `run-exploration`.** |
 | `release-label` | No | — | Human-readable release name for this build, e.g. `1.4.2`. Recorded alongside the commit SHA and used as the build version. |
 | `request-headers` | No | *(empty)* | Headers each run of this build sends to the preview, one `Name: value` per line. Put secret parts in `{{secret.<name>}}` references. See [With a protected preview](#with-a-protected-preview-request-headers-and-secrets). |
@@ -261,11 +261,11 @@ commit as the pull request's.
 | `repository` | No | — | `owner/repo` of the pull request to test on a **non-`pull_request`** trigger (set together with `pr-number`, and needs `github-token`). Runs the PR flow. |
 | `pr-number` | No | — | PR number to attach to on a non-`pull_request` trigger (set together with `repository`). |
 | `apk-path` | No | — | A pull request's Android build: one `.apk` file, or a directory holding exactly one. Runs `antidote upload-build`. See [Android pull requests](#android-pull-requests). |
-| `exploration-url` | No | _product base URL_ | Override the URL to explore. If unset and on a PR, the preview URL resolvers run; otherwise falls back to the product's base URL. When set, no `github-token` is required. |
-| `preview-url-source` | No | `auto` | Preview URL resolver on `pull_request`. One of `auto`, `deployments`, `checks`, `statuses`, `comments`, `none`. `auto` runs only the sha-keyed resolvers (deployments → checks → statuses) and never reads PR comments. |
-| `preview-timeout-seconds` | No | `60` | How long to wait for the preview URL to appear (polling-based resolvers like comments). |
-| `preview-poll-interval-seconds` | No | `5` | How frequently to poll for the preview URL. |
-| `preview-deployment-environment-regex` | No | `preview\|review\|staging\|pr` | Regex matching the GitHub Deployment environment (Deployments resolver). |
+| `exploration-url` | No | _resolved_ | Override the URL to explore. If unset and on a PR, the preview URL resolvers run; a PR build recorded with no URL can't be tested. Off a PR it falls back to the product's base URL. When set, no `github-token` is required. |
+| `preview-url-source` | No | `auto` | Preview URL resolver on `pull_request`. One of `auto`, `deployments`, `checks`, `statuses`, `comments`, `none`. `auto` runs only the sha-keyed resolvers (deployments → checks → statuses) and never reads PR comments. `none` records the build with no URL, so it can't be tested. |
+| `preview-timeout-seconds` | No | `600` | How long to wait for the preview to finish deploying. Every resolver keeps looking until then, as CI starts on the push, before the preview is up. Keep the job's `timeout-minutes` above it. |
+| `preview-poll-interval-seconds` | No | `5` | How often to look for the preview URL while waiting. |
+| `preview-deployment-environment-regex` | No | `preview\|review\|staging\|(?<![a-z])pr(?![a-z])` | Regex matching the GitHub Deployment environment (Deployments resolver). Only a deployment whose latest status is `success`, or `inactive` after a success, counts, through its `environment_url`. |
 | `preview-check-name-regex` | No | *(empty)* | Regex matching a Check Run name. If omitted, checks are skipped in `auto`. |
 | `preview-status-context-regex` | No | *(empty)* | Regex matching a commit status context. If omitted, statuses are skipped in `auto`. |
 | `preview-comment-author-logins` | No | *(empty)* | Comma-separated bot/user logins to scan in PR comments, e.g. `vercel[bot],netlify[bot]`. If omitted, comments are skipped in `auto`. |

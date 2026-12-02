@@ -2,8 +2,8 @@
 # Copy into .github/workflows/ in your repo and adjust the secrets/variables
 # to match your setup.
 #
-# On a PR the action resolves the preview URL from GitHub, records the build
-# through the antidote CLI and exits in seconds. Antidote tests it when someone
+# On a PR the action waits for the preview to deploy, resolves its URL from
+# GitHub, records the build through the antidote CLI and exits. Antidote tests it when someone
 # mentions @antidoteapp on the pull request, or, with pr-tests: first_revision,
 # the pull request's first build automatically. The results are posted on the
 # pull request through the Antidote Bot GitHub App; install it on the repo:
@@ -24,8 +24,8 @@ concurrency:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    # Action exits in seconds; this cap only guards against network hangs.
-    timeout-minutes: 5
+    # The action waits up to preview-timeout-seconds (10 min) for the preview to deploy.
+    timeout-minutes: 15
     permissions:
       contents: read
       deployments: read      # required for preview URL resolution

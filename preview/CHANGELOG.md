@@ -4,6 +4,41 @@ All notable changes to the `preview` action will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
+### Changed
+
+- **The action waits up to 10 minutes for the preview to deploy.** CI
+  starts on the push, minutes before Vercel or Netlify finish, and the
+  deployments, checks and statuses resolvers looked once, so a pull
+  request's build was usually recorded with no URL. They now keep looking
+  until `preview-timeout-seconds`, whose default rises from 60 to 600, and
+  log progress about once a minute. **Raise the job's `timeout-minutes` to
+  at least 15** (the example now does), or set a lower
+  `preview-timeout-seconds`: a job cancelled while waiting records nothing.
+  A resolver that can't read the repository (a 401, 404, or a 403 that
+  isn't a rate limit) stops at once, and an invalid regex fails the step.
+- **A pull request's build gets its URL with `run-exploration: false`.**
+  It is tested on a mention whatever `run-exploration` says, so the URL is
+  resolved, or taken from `exploration-url`, for it too.
+
+### Fixed
+
+- **Only a finished deployment's URL is used.** A deployment counts when
+  its latest status is `success`, or `inactive` after a success (GitHub
+  marks a PR's deployment inactive once another PR deploys to the same
+  `Preview` environment), and the newest one wins. Its `environment_url`
+  is used, never `target_url`, which is a log. Checks and commit statuses
+  count only once they succeed.
+- **The default deployment environment pattern no longer matches
+  `Production`.** It matches `pr` only where it isn't part of a word, so
+  `pr-12` and `pr12` still match.
+- **A non-numeric `preview-timeout-seconds` or
+  `preview-poll-interval-seconds` falls back to the default** with a
+  warning, instead of polling GitHub without pause.
+- **`preview-url-source: none` on a pull request warns** that the build
+  can't be tested without a URL.
+
 ## [1.2.0] - 2026-11-27
 
 ### Added
